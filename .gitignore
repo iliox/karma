@@ -1,0 +1,11 @@
+# Godot 4 cache
+.godot/
+/android/
+
+# Export output
+/build/
+/export_credentials.cfg
+
+# OS / editor
+.DS_Store
+*.swp

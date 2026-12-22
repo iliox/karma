@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[sub_resource type="RectangleShape2D" id="ground"]
+size = Vector2(2400, 64)
+
+[node name="Level01" type="Node2D"]
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(640, 640)
+
+[node name="Visual" type="Polygon2D" parent="Ground"]
+color = Color(0.29, 0.25, 0.4, 1)
+polygon = PackedVector2Array(-1200, -32, 1200, -32, 1200, 32, -1200, 32)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("ground")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(640, 500)
