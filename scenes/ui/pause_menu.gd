@@ -20,4 +20,6 @@ func _set_paused(paused: bool) -> void:
 	get_tree().paused = paused
 	visible = paused
 	if paused:
+		# Players often pause and then close the page.
+		Game.write_save()
 		resume_button.grab_focus()

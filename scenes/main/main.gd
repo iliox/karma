@@ -91,6 +91,7 @@ func _on_player_died(cause: String) -> void:
 	Audio.play_death()
 	await get_tree().create_timer(RESPAWN_DELAY, false).timeout
 	Game.restore_progress()
+	Game.write_save()
 	get_tree().reload_current_scene()
 
 

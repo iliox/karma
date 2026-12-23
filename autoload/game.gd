@@ -4,6 +4,8 @@ extends Node
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const MAIN := "res://scenes/main/main.tscn"
 const STORY := "res://scenes/story/story.tscn"
+## The unfinished game, kept on the player's own device.
+const SAVE_FILE := "user://progress.json"
 ## The chapters in order. Each roadside sign names its own place at 0 KM.
 const LEVELS: Array[Dictionary] = [
 	{"name": "Una"},
@@ -60,6 +62,8 @@ func next_level() -> void:
 
 ## The ending: story, credits and then the score.
 func open_ending() -> void:
+	# The journey is over, so there is nothing left to carry on.
+	clear_save()
 	ending = true
 	_change_scene(STORY)
 
@@ -74,6 +78,50 @@ func open_story() -> void:
 func save_progress() -> void:
 	_saved_karma = karma
 	_saved_collected = collected.duplicate()
+	write_save()
+
+
+## Writes down where to carry on from: the last checkpoint, and the time so far.
+func write_save() -> void:
+	var file := FileAccess.open(SAVE_FILE, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({
+		"character": character, "level": level, "checkpoint": checkpoint,
+		"karma": _saved_karma, "collected": _saved_collected, "seconds": run_time,
+	}))
+
+
+## The saved game, or an empty dictionary if there is none to carry on.
+func read_save() -> Dictionary:
+	if not FileAccess.file_exists(SAVE_FILE):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_FILE))
+	if data is not Dictionary or not data.has_all(
+			["character", "level", "checkpoint", "karma", "collected", "seconds"]):
+		return {}
+	return data if data.level >= 1 and data.level <= LEVELS.size() else {}
+
+
+func clear_save() -> void:
+	if FileAccess.file_exists(SAVE_FILE):
+		DirAccess.remove_absolute(SAVE_FILE)
+
+
+func continue_game() -> void:
+	var data := read_save()
+	if data.is_empty():
+		return
+	character = int(data.character)
+	level = int(data.level)
+	checkpoint = int(data.checkpoint)
+	run_time = data.seconds
+	ending = false
+	collected.assign(data.collected.map(func(coin: String) -> StringName: return StringName(coin)))
+	karma = int(data.karma)
+	_saved_karma = karma
+	_saved_collected = collected.duplicate()
+	_change_scene(MAIN)
 
 
 ## Coins picked up since the last checkpoint go back.

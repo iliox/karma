@@ -7,6 +7,7 @@ var _leaderboard := Leaderboard.new()
 
 @onready var buttons: HBoxContainer = $Buttons
 @onready var start_button: Button = %StartButton
+@onready var continue_button: Button = %ContinueButton
 @onready var rules_button: Button = %RulesButton
 @onready var character_panel: ColorRect = %CharacterPanel
 @onready var rules_panel: ColorRect = %RulesPanel
@@ -25,7 +26,17 @@ func _ready() -> void:
 	_leaderboard.closed.connect(_close)
 	%BoardButton.pressed.connect(_open_leaderboard)
 	%ContactButton.pressed.connect(OS.shell_open.bind(CONTACT_URL))
-	start_button.grab_focus()
+	var saved := Game.read_save()
+	if not saved.is_empty():
+		continue_button.text = "Continue: Ch %d" % saved.level
+		continue_button.pressed.connect(Game.continue_game)
+		continue_button.show()
+		start_button.text = "New game"
+	_first_button().grab_focus()
+
+
+func _first_button() -> Button:
+	return continue_button if continue_button.visible else start_button
 
 
 func _open_leaderboard() -> void:
@@ -49,7 +60,7 @@ func _close() -> void:
 	character_panel.hide()
 	rules_panel.hide()
 	buttons.show()
-	start_button.grab_focus()
+	_first_button().grab_focus()
 
 
 func _play_as(character: int) -> void:
