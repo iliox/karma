@@ -3,6 +3,7 @@ extends Node
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const MAIN := "res://scenes/main/main.tscn"
+const STORY := "res://scenes/story/story.tscn"
 
 ## Which character the player picked: 0 is the man, 1 the woman.
 var character := 0
@@ -32,6 +33,11 @@ func start() -> void:
 	collected.clear()
 	save_progress()
 	_change_scene(MAIN)
+
+
+## The story told before a game from the front page. It calls start() when done.
+func open_story() -> void:
+	_change_scene(STORY)
 
 
 ## Called at each checkpoint: what you have now survives a death.

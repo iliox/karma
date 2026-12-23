@@ -54,4 +54,4 @@ func _close() -> void:
 
 func _play_as(character: int) -> void:
 	Game.character = character
-	Game.start()
+	Game.open_story()
