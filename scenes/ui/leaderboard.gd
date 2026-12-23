@@ -211,6 +211,8 @@ func _refresh() -> void:
 func _request(method: HTTPClient.Method, path: String, body := "") -> Variant:
 	var request := HTTPRequest.new()
 	request.timeout = 10.0
+	# The browser already unzips replies; unzipping them again fails.
+	request.accept_gzip = not OS.has_feature("web")
 	add_child(request)
 	var headers := ["apikey: " + key, "Content-Type: application/json", "Prefer: return=minimal"]
 	# Older "anon" keys are tokens and are also sent as the authorisation.
