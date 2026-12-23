@@ -42,11 +42,13 @@ tiles = 10
 [node name="Log6" parent="." instance=ExtResource("log")]
 position = Vector2(3169, 520)
 tiles = 8
+drift = Vector2(40, 0)
 
 [node name="Log7" parent="." instance=ExtResource("log")]
 position = Vector2(3743, 520)
 tiles = 7
 grass_at = PackedFloat32Array(142)
+drift = Vector2(0, 30)
 
 [node name="Log8" parent="." instance=ExtResource("log")]
 position = Vector2(4265, 504)
@@ -62,10 +64,12 @@ grass_at = PackedFloat32Array(200)
 position = Vector2(5541, 512)
 tiles = 9
 grass_at = PackedFloat32Array(173)
+drift = Vector2(40, 0)
 
 [node name="Log11" parent="." instance=ExtResource("log")]
 position = Vector2(6127, 520)
 tiles = 9
+drift = Vector2(0, 30)
 
 [node name="Log12" parent="." instance=ExtResource("log")]
 position = Vector2(6717, 488)
@@ -90,10 +94,12 @@ tiles = 10
 [node name="Log17" parent="." instance=ExtResource("log")]
 position = Vector2(9906, 449)
 tiles = 8
+drift = Vector2(40, 0)
 
 [node name="Log18" parent="." instance=ExtResource("log")]
 position = Vector2(10528, 401)
 tiles = 9
+drift = Vector2(0, 30)
 
 [node name="Log19" parent="." instance=ExtResource("log")]
 position = Vector2(11145, 439)
@@ -135,6 +141,7 @@ tiles = 9
 position = Vector2(15742, 520)
 tiles = 7
 grass_at = PackedFloat32Array(173)
+drift = Vector2(40, 0)
 
 [node name="Log28" parent="." instance=ExtResource("log")]
 position = Vector2(16305, 468)
@@ -145,6 +152,7 @@ burnt = true
 position = Vector2(16768, 509)
 tiles = 9
 grass_at = PackedFloat32Array(181)
+drift = Vector2(0, 30)
 
 [node name="Log30" parent="." instance=ExtResource("log")]
 position = Vector2(17369, 520)
@@ -168,6 +176,7 @@ burnt = true
 [node name="Log34" parent="." instance=ExtResource("log")]
 position = Vector2(19229, 451)
 tiles = 8
+drift = Vector2(40, 0)
 
 [node name="Log35" parent="." instance=ExtResource("log")]
 position = Vector2(19842, 465)
@@ -207,6 +216,7 @@ tiles = 10
 position = Vector2(25284, 498)
 tiles = 7
 grass_at = PackedFloat32Array(164)
+drift = Vector2(0, 30)
 
 [node name="Log44" parent="." instance=ExtResource("log")]
 position = Vector2(25784, 476)

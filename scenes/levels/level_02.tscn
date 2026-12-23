@@ -37,7 +37,6 @@ grass_at = PackedFloat32Array(172)
 position = Vector2(1639, 520)
 tiles = 9
 grass_at = PackedFloat32Array(292)
-drift = Vector2(0, 30)
 
 [node name="Log5" parent="." instance=ExtResource("log")]
 position = Vector2(2289, 460)
@@ -108,7 +107,6 @@ grass_at = PackedFloat32Array(206)
 [node name="Log20" parent="." instance=ExtResource("log")]
 position = Vector2(11241, 487)
 tiles = 9
-drift = Vector2(0, 30)
 
 [node name="Log21" parent="." instance=ExtResource("log")]
 position = Vector2(11878, 420)

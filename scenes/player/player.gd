@@ -27,6 +27,8 @@ var _until_throw := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	# A log sinking under you must not take height off your jump.
+	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_ADD_UPWARD_VELOCITY
 	if Game.character == 1:
 		sprite.sprite_frames = load("res://assets/sprites/player2/frames.tres")
 		sprite.play("idle")

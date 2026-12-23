@@ -30,7 +30,8 @@ tiles = 9
 [node name="Log3" parent="." instance=ExtResource("log")]
 position = Vector2(1247, 520)
 tiles = 7
-grass_at = PackedFloat32Array(179)
+drift = Vector2(40, 0)
+burnt = true
 
 [node name="Log4" parent="." instance=ExtResource("log")]
 position = Vector2(1836, 459)
@@ -52,12 +53,14 @@ tiles = 9
 [node name="Log8" parent="." instance=ExtResource("log")]
 position = Vector2(4553, 520)
 tiles = 7
-grass_at = PackedFloat32Array(141)
+drift = Vector2(0, 30)
+burnt = true
 
 [node name="Log9" parent="." instance=ExtResource("log")]
 position = Vector2(5106, 503)
 tiles = 7
 grass_at = PackedFloat32Array(162)
+drift = Vector2(40, 0)
 
 [node name="Log10" parent="." instance=ExtResource("log")]
 position = Vector2(5691, 520)
@@ -74,7 +77,7 @@ tiles = 10
 [node name="Log13" parent="." instance=ExtResource("log")]
 position = Vector2(7714, 520)
 tiles = 7
-grass_at = PackedFloat32Array(142)
+burnt = true
 
 [node name="Log14" parent="." instance=ExtResource("log")]
 position = Vector2(8449, 520)
@@ -84,12 +87,13 @@ grass_at = PackedFloat32Array(146)
 [node name="Log15" parent="." instance=ExtResource("log")]
 position = Vector2(9181, 520)
 tiles = 7
-grass_at = PackedFloat32Array(193)
+burnt = true
 
 [node name="Log16" parent="." instance=ExtResource("log")]
 position = Vector2(9718, 520)
 tiles = 7
-grass_at = PackedFloat32Array(155)
+drift = Vector2(0, 30)
+burnt = true
 
 [node name="Log17" parent="." instance=ExtResource("log")]
 position = Vector2(10300, 517)
@@ -119,10 +123,12 @@ tiles = 9
 [node name="Log23" parent="." instance=ExtResource("log")]
 position = Vector2(14619, 505)
 tiles = 8
+drift = Vector2(40, 0)
 
 [node name="Log24" parent="." instance=ExtResource("log")]
 position = Vector2(15173, 520)
 tiles = 5
+burnt = true
 
 [node name="Log25" parent="." instance=ExtResource("log")]
 position = Vector2(15642, 520)
@@ -151,16 +157,19 @@ tiles = 10
 [node name="Log31" parent="." instance=ExtResource("log")]
 position = Vector2(19981, 432)
 tiles = 8
-grass_at = PackedFloat32Array(235)
+drift = Vector2(0, 30)
+burnt = true
 
 [node name="Log32" parent="." instance=ExtResource("log")]
 position = Vector2(20552, 400)
 tiles = 8
 grass_at = PackedFloat32Array(222)
+drift = Vector2(40, 0)
 
 [node name="Log33" parent="." instance=ExtResource("log")]
 position = Vector2(21174, 400)
 tiles = 6
+burnt = true
 
 [node name="Log34" parent="." instance=ExtResource("log")]
 position = Vector2(21648, 409)
@@ -185,11 +194,13 @@ tiles = 10
 [node name="Log39" parent="." instance=ExtResource("log")]
 position = Vector2(25143, 485)
 tiles = 7
+burnt = true
 
 [node name="Log40" parent="." instance=ExtResource("log")]
 position = Vector2(25695, 447)
 tiles = 8
-grass_at = PackedFloat32Array(203)
+drift = Vector2(0, 30)
+burnt = true
 
 [node name="Log41" parent="." instance=ExtResource("log")]
 position = Vector2(26270, 520)
