@@ -45,7 +45,7 @@ var karma := 0:
 func _ready() -> void:
 	add_child(preload("res://autoload/landscape_guard.gd").new())
 	InputMap.add_action("throw")
-	for key: Key in [KEY_F, KEY_X]:
+	for key: Key in [KEY_SHIFT, KEY_F, KEY_X]:
 		var event := InputEventKey.new()
 		event.physical_keycode = key
 		InputMap.action_add_event("throw", event)

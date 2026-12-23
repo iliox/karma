@@ -13,7 +13,7 @@ const RULES := [
 	[["res://assets/sprites/pickups/coin.png"], "Gold coins are karma. Collect as many as you can."],
 	[["res://assets/sprites/pickups/orb_1.png"], "Blue orb: protects you for 5 seconds."],
 	[["res://assets/sprites/pickups/weed_1.png"], "Weed: protects you too, but the screen shakes."],
-	[["res://assets/sprites/items/sickle.png"], "Collect sickles, then throw one (round button or F) to destroy a danger."],
+	[["res://assets/sprites/items/sickle.png"], "Collect sickles, then throw one (round button or Shift) to destroy a danger."],
 	[["res://assets/sprites/enemies/ghost_1.png"], "Pahadia the ghost is deadly."],
 	[["res://assets/sprites/enemies/flame_1.png"], "Flames are deadly."],
 	[["res://assets/sprites/level_01/grass.png"], "Pointy grass is deadly. So is falling."],
