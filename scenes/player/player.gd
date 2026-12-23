@@ -54,9 +54,11 @@ func _physics_process(delta: float) -> void:
 		if _coyote > 0.0:
 			velocity.y = jump_velocity
 			_coyote = 0.0
+			Audio.play("jump")
 		elif _can_dash:
 			_can_dash = false
 			_dash_left = dash_time
+			Audio.play("dash")
 
 	_until_throw -= delta
 	if Input.is_action_just_pressed("throw"):
@@ -79,6 +81,7 @@ func throw_sickle() -> void:
 		return
 	_until_throw = THROW_WAIT
 	Game.sickles -= 1
+	Audio.play("sickle")
 	var sickle := ThrownSickle.new()
 	sickle.facing = _facing
 	sickle.position = position + Vector2(_facing * 30.0, 8.0)

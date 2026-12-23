@@ -14,8 +14,10 @@ var _leaderboard := Leaderboard.new()
 
 
 func _ready() -> void:
-	start_button.pressed.connect(_open.bind(character_panel, %ManButton))
-	rules_button.pressed.connect(_open.bind(rules_panel, %RulesBack))
+	# A new game shows the rules first, then asks who to play as.
+	start_button.pressed.connect(_open_rules.bind(true))
+	rules_button.pressed.connect(_open_rules.bind(false))
+	%RulesNext.pressed.connect(_choose_character)
 	%ManButton.pressed.connect(_play_as.bind(0))
 	%WomanButton.pressed.connect(_play_as.bind(1))
 	%CharacterBack.pressed.connect(_close)
@@ -54,6 +56,16 @@ func _open(panel: ColorRect, focus: Button) -> void:
 	panel.show()
 	buttons.hide()
 	focus.grab_focus()
+
+
+func _open_rules(starting: bool) -> void:
+	%RulesNext.visible = starting
+	_open(rules_panel, %RulesNext if starting else %RulesBack)
+
+
+func _choose_character() -> void:
+	rules_panel.hide()
+	_open(character_panel, %ManButton)
 
 
 func _close() -> void:

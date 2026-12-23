@@ -32,6 +32,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body is Player and not body.is_dead and name not in Game.collected:
 		Game.collected.append(name)
 		Game.karma += 1
+		Audio.play("coin")
 		queue_free()
 
 

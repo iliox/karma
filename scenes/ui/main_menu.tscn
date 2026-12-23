@@ -4,6 +4,7 @@
 [ext_resource type="VideoStream" path="res://assets/video/title.ogv" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/idle.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player2/idle.png" id="4"]
+[ext_resource type="Script" path="res://scenes/ui/rules_list.gd" id="5"]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 bg_color = Color(0.13, 0.09, 0.25, 1)
@@ -198,7 +199,7 @@ anchor_bottom = 1.0
 
 [node name="Box" type="VBoxContainer" parent="RulesPanel/Center"]
 layout_mode = 2
-theme_override_constants/separation = 24
+theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="RulesPanel/Center/Box"]
 layout_mode = 2
@@ -207,24 +208,34 @@ theme_override_font_sizes/font_size = 40
 text = "How to play"
 horizontal_alignment = 1
 
-[node name="Text" type="Label" parent="RulesPanel/Center/Box"]
+[node name="List" type="GridContainer" parent="RulesPanel/Center/Box"]
 layout_mode = 2
-theme_override_constants/line_spacing = 10
-theme_override_font_sizes/font_size = 28
-text = "Five chapters from Una to Tosh. Reach the momos in each.
-Move: left and right buttons, or A / D and the arrow keys.
-Jump: up button or Space. Press again in the air to dash.
-Deadly: Pahadia the ghost, flames, pointy grass and falling.
-Blue orb and weed: protect you for 5 seconds; weed also shakes the screen.
-Sickle: collect it, then throw it (round button or F) to destroy a danger.
-Burnt logs are hot, so keep moving. Jump over snowballs or cut them down.
-Gold coins are karma. Collect as many as you can.
-Checkpoints save your progress and karma."
+script = ExtResource("5")
 
-[node name="RulesBack" type="Button" parent="RulesPanel/Center/Box"]
+[node name="Note" type="Label" parent="RulesPanel/Center/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Checkpoints save your progress and karma."
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="RulesPanel/Center/Box"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 40
+
+[node name="RulesBack" type="Button" parent="RulesPanel/Center/Box/Actions"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Back"
-size_flags_horizontal = 4
+
+[node name="RulesNext" type="Button" parent="RulesPanel/Center/Box/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Let's go"
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")

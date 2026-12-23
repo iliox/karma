@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/idle.png" id="2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/walk_1.png" id="3"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/walk_2.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/walk_3.png" id="5"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(48, 90)
@@ -32,10 +33,16 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
 }],
 "loop": true,
 "name": &"walk",
-"speed": 7.0
+"speed": 9.0
 }]
 
 [node name="Player" type="CharacterBody2D" unique_id=1408964065]
