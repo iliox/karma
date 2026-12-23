@@ -726,5 +726,49 @@ position = Vector2(17280, 394)
 [node name="Checkpoint4" type="Marker2D" parent="." groups=["checkpoint"]]
 position = Vector2(23076, 380)
 
+[node name="Sickle1" parent="." instance=ExtResource("pickup")]
+position = Vector2(1319, 480)
+kind = 2
+
+[node name="Sickle2" parent="." instance=ExtResource("pickup")]
+position = Vector2(3974, 452)
+kind = 2
+
+[node name="Sickle3" parent="." instance=ExtResource("pickup")]
+position = Vector2(6413, 446)
+kind = 2
+
+[node name="Sickle4" parent="." instance=ExtResource("pickup")]
+position = Vector2(9253, 480)
+kind = 2
+
+[node name="Sickle5" parent="." instance=ExtResource("pickup")]
+position = Vector2(11895, 429)
+kind = 2
+
+[node name="Sickle6" parent="." instance=ExtResource("pickup")]
+position = Vector2(14691, 465)
+kind = 2
+
+[node name="Sickle7" parent="." instance=ExtResource("pickup")]
+position = Vector2(17242, 459)
+kind = 2
+
+[node name="Sickle8" parent="." instance=ExtResource("pickup")]
+position = Vector2(20053, 392)
+kind = 2
+
+[node name="Sickle9" parent="." instance=ExtResource("pickup")]
+position = Vector2(22388, 458)
+kind = 2
+
+[node name="Sickle10" parent="." instance=ExtResource("pickup")]
+position = Vector2(25215, 445)
+kind = 2
+
+[node name="Sickle11" parent="." instance=ExtResource("pickup")]
+position = Vector2(27622, 480)
+kind = 2
+
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 position = Vector2(150, 474)

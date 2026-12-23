@@ -26,6 +26,7 @@ tiles = 9
 [node name="Log2" parent="." instance=ExtResource("log")]
 position = Vector2(583, 520)
 tiles = 9
+drift = Vector2(40, 0)
 
 [node name="Log3" parent="." instance=ExtResource("log")]
 position = Vector2(1172, 520)
@@ -36,6 +37,7 @@ grass_at = PackedFloat32Array(172)
 position = Vector2(1639, 520)
 tiles = 9
 grass_at = PackedFloat32Array(292)
+drift = Vector2(0, 30)
 
 [node name="Log5" parent="." instance=ExtResource("log")]
 position = Vector2(2289, 460)
@@ -65,6 +67,7 @@ tiles = 9
 [node name="Log11" parent="." instance=ExtResource("log")]
 position = Vector2(6058, 400)
 tiles = 8
+drift = Vector2(40, 0)
 
 [node name="Log12" parent="." instance=ExtResource("log")]
 position = Vector2(6640, 434)
@@ -85,6 +88,7 @@ tiles = 10
 [node name="Log16" parent="." instance=ExtResource("log")]
 position = Vector2(9028, 476)
 tiles = 8
+drift = Vector2(0, 30)
 
 [node name="Log17" parent="." instance=ExtResource("log")]
 position = Vector2(9565, 449)
@@ -94,6 +98,7 @@ tiles = 8
 position = Vector2(10155, 457)
 tiles = 7
 grass_at = PackedFloat32Array(160)
+drift = Vector2(40, 0)
 
 [node name="Log19" parent="." instance=ExtResource("log")]
 position = Vector2(10643, 496)
@@ -103,6 +108,7 @@ grass_at = PackedFloat32Array(206)
 [node name="Log20" parent="." instance=ExtResource("log")]
 position = Vector2(11241, 487)
 tiles = 9
+drift = Vector2(0, 30)
 
 [node name="Log21" parent="." instance=ExtResource("log")]
 position = Vector2(11878, 420)
@@ -128,6 +134,7 @@ grass_at = PackedFloat32Array(159)
 [node name="Log26" parent="." instance=ExtResource("log")]
 position = Vector2(14892, 434)
 tiles = 7
+drift = Vector2(40, 0)
 
 [node name="Log27" parent="." instance=ExtResource("log")]
 position = Vector2(15390, 400)
@@ -137,6 +144,7 @@ grass_at = PackedFloat32Array(214)
 [node name="Log28" parent="." instance=ExtResource("log")]
 position = Vector2(15998, 400)
 tiles = 8
+drift = Vector2(0, 30)
 
 [node name="Log29" parent="." instance=ExtResource("log")]
 position = Vector2(16586, 452)
@@ -170,6 +178,7 @@ tiles = 10
 [node name="Log36" parent="." instance=ExtResource("log")]
 position = Vector2(21075, 520)
 tiles = 7
+drift = Vector2(40, 0)
 
 [node name="Log37" parent="." instance=ExtResource("log")]
 position = Vector2(21589, 501)
@@ -179,6 +188,7 @@ tiles = 6
 position = Vector2(22014, 433)
 tiles = 9
 grass_at = PackedFloat32Array(274)
+drift = Vector2(0, 30)
 
 [node name="Log39" parent="." instance=ExtResource("log")]
 position = Vector2(22648, 407)
@@ -618,6 +628,38 @@ position = Vector2(12635, 308)
 
 [node name="Checkpoint3" type="Marker2D" parent="." groups=["checkpoint"]]
 position = Vector2(18560, 415)
+
+[node name="Sickle1" parent="." instance=ExtResource("pickup")]
+position = Vector2(1244, 480)
+kind = 2
+
+[node name="Sickle2" parent="." instance=ExtResource("pickup")]
+position = Vector2(4250, 374)
+kind = 2
+
+[node name="Sickle3" parent="." instance=ExtResource("pickup")]
+position = Vector2(7368, 439)
+kind = 2
+
+[node name="Sickle4" parent="." instance=ExtResource("pickup")]
+position = Vector2(10227, 417)
+kind = 2
+
+[node name="Sickle5" parent="." instance=ExtResource("pickup")]
+position = Vector2(13227, 446)
+kind = 2
+
+[node name="Sickle6" parent="." instance=ExtResource("pickup")]
+position = Vector2(16070, 360)
+kind = 2
+
+[node name="Sickle7" parent="." instance=ExtResource("pickup")]
+position = Vector2(19219, 480)
+kind = 2
+
+[node name="Sickle8" parent="." instance=ExtResource("pickup")]
+position = Vector2(22086, 393)
+kind = 2
 
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 position = Vector2(150, 474)

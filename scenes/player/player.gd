@@ -5,6 +5,8 @@ signal died(cause: String)
 signal effects_changed(shield_left: float, high_left: float)
 
 const COYOTE_TIME := 0.1
+const THROW_WAIT := 0.3
+const ThrownSickle := preload("res://scenes/objects/thrown_sickle.gd")
 
 @export var speed := 300.0
 @export var jump_velocity := -500.0
@@ -18,6 +20,7 @@ var _can_dash := true
 var _dash_left := 0.0
 var _coyote := 0.0
 var _facing := 1.0
+var _until_throw := 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 
@@ -53,6 +56,10 @@ func _physics_process(delta: float) -> void:
 			_can_dash = false
 			_dash_left = dash_time
 
+	_until_throw -= delta
+	if Input.is_action_just_pressed("throw"):
+		throw_sickle()
+
 	if _dash_left > 0.0:
 		_dash_left -= delta
 		velocity = Vector2(_facing * dash_speed, 0.0)
@@ -63,6 +70,17 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_animation()
+
+
+func throw_sickle() -> void:
+	if is_dead or Game.sickles <= 0 or _until_throw > 0.0:
+		return
+	_until_throw = THROW_WAIT
+	Game.sickles -= 1
+	var sickle := ThrownSickle.new()
+	sickle.facing = _facing
+	sickle.position = position + Vector2(_facing * 30.0, 8.0)
+	get_parent().add_child(sickle)
 
 
 func shield(seconds: float) -> void:

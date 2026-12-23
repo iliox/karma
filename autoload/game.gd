@@ -11,8 +11,8 @@ const LEVELS: Array[Dictionary] = [
 	{"name": "Una"},
 	{"name": "Kangra"},
 	{"name": "Mandi"},
-	{"name": "Kullu"},
-	{"name": "Tosh"},
+	{"name": "Kullu", "snow": 4.5},
+	{"name": "Tosh", "snow": 3.0},
 ]
 
 ## Which character the player picked: 0 is the man, 1 the woman.
@@ -28,6 +28,12 @@ var run_time := 0.0
 ## Names of the coins picked up, and what to restore after dying.
 var collected: Array[StringName] = []
 var _saved_karma := 0
+## Sickles in hand.
+var sickles := 0:
+	set(value):
+		sickles = value
+		Events.sickles_changed.emit(sickles)
+var _saved_sickles := 0
 var _saved_collected: Array[StringName] = []
 
 var karma := 0:
@@ -38,12 +44,18 @@ var karma := 0:
 
 func _ready() -> void:
 	add_child(preload("res://autoload/landscape_guard.gd").new())
+	InputMap.add_action("throw")
+	for key: Key in [KEY_F, KEY_X]:
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		InputMap.action_add_event("throw", event)
 
 
 func start() -> void:
 	level = 1
 	ending = false
 	karma = 0
+	sickles = 0
 	checkpoint = 0
 	run_time = 0.0
 	collected.clear()
@@ -77,6 +89,7 @@ func open_story() -> void:
 ## Called at each checkpoint: what you have now survives a death.
 func save_progress() -> void:
 	_saved_karma = karma
+	_saved_sickles = sickles
 	_saved_collected = collected.duplicate()
 	write_save()
 
@@ -88,7 +101,7 @@ func write_save() -> void:
 		return
 	file.store_string(JSON.stringify({
 		"character": character, "level": level, "checkpoint": checkpoint,
-		"karma": _saved_karma, "collected": _saved_collected, "seconds": run_time,
+		"karma": _saved_karma, "sickles": _saved_sickles, "collected": _saved_collected, "seconds": run_time,
 	}))
 
 
@@ -119,6 +132,9 @@ func continue_game() -> void:
 	ending = false
 	collected.assign(data.collected.map(func(coin: String) -> StringName: return StringName(coin)))
 	karma = int(data.karma)
+	# Saves from before sickles have none.
+	sickles = int(data.get("sickles", 0))
+	_saved_sickles = sickles
 	_saved_karma = karma
 	_saved_collected = collected.duplicate()
 	_change_scene(MAIN)
@@ -127,6 +143,7 @@ func continue_game() -> void:
 ## Coins picked up since the last checkpoint go back.
 func restore_progress() -> void:
 	karma = _saved_karma
+	sickles = _saved_sickles
 	collected = _saved_collected.duplicate()
 
 

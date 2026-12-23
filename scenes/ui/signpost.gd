@@ -12,7 +12,7 @@ const SIGNS: Array[Texture2D] = [
 const SCALE := 2.0
 ## Space kept clear for the touch buttons on each side.
 const LEFT_EDGE := 390.0
-const RIGHT_EDGE := 200.0
+const RIGHT_EDGE := 410.0
 
 var _sign := Sprite2D.new()
 

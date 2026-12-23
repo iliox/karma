@@ -1,13 +1,15 @@
 @tool
 extends Area2D
-## A power-up: the orb shields you, the weed scrambles your view.
+## Something to pick up: the orb shields you, the weed shields you but scrambles
+## your view, and a sickle can be thrown once.
 
-enum Kind { ORB, WEED }
+enum Kind { ORB, WEED, SICKLE }
 
 const DURATION := 5.0
 const FRAMES := {
 	Kind.ORB: [preload("res://assets/sprites/pickups/orb_1.png"), preload("res://assets/sprites/pickups/orb_2.png")],
 	Kind.WEED: [preload("res://assets/sprites/pickups/weed_1.png"), preload("res://assets/sprites/pickups/weed_2.png")],
+	Kind.SICKLE: [preload("res://assets/sprites/items/sickle.png")],
 }
 
 @export var kind := Kind.ORB:
@@ -26,6 +28,9 @@ var _swing := 0.0
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
+		return
+	if kind == Kind.SICKLE and name in Game.collected:
+		queue_free()
 		return
 	_home_y = position.y
 	var shape := CircleShape2D.new()
@@ -49,14 +54,20 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node2D) -> void:
-	if body is Player:
-		if kind == Kind.ORB:
+	if body is not Player or body.is_dead or is_queued_for_deletion():
+		return
+	match kind:
+		Kind.ORB:
 			body.shield(DURATION)
-		else:
+		Kind.WEED:
+			body.shield(DURATION)
 			body.get_high(DURATION)
-		queue_free()
+		Kind.SICKLE:
+			Game.collected.append(name)
+			Game.sickles += 1
+	queue_free()
 
 
 func _draw() -> void:
 	var offset := Vector2.ZERO if kind == Kind.ORB else Vector2(0, sin(_time * 3.0) * 6.0)
-	draw_texture_rect(FRAMES[kind][int(_time * 3.0) % 2], Rect2(offset - Vector2(48, 48), Vector2(96, 96)), false)
+	draw_texture_rect(FRAMES[kind][int(_time * 3.0) % FRAMES[kind].size()], Rect2(offset - Vector2(48, 48), Vector2(96, 96)), false)
