@@ -7,33 +7,35 @@ const CAMERA_Y := 450.0
 const END_MARGIN := 200.0
 const FALL_LIMIT := 850.0
 const RESPAWN_DELAY := 1.6
-const Leaderboard := preload("res://scenes/ui/leaderboard.gd")
+const LevelCard := preload("res://scenes/ui/level_card.gd")
+const LEVEL_PATH := "res://scenes/levels/level_%02d.tscn"
 
 var _finished := false
 var _level_end := 0.0
-var _leaderboard := Leaderboard.new()
+var _level: Node2D
 
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Player/Camera2D
-@onready var spawn: Marker2D = $Level01/PlayerSpawn
 @onready var hud := $HUD
 @onready var trippy: CanvasLayer = $Trippy
 @onready var touch: CanvasLayer = $TouchControls
 
 
 func _ready() -> void:
+	_level = load(LEVEL_PATH % Game.level).instantiate()
+	add_child(_level)
+	move_child(_level, 0)
 	player.global_position = _respawn_point()
 	player.died.connect(_on_player_died)
 	player.effects_changed.connect(_on_effects_changed)
-	$Level01/Goal.reached.connect(_on_goal_reached)
-	add_child(_leaderboard)
-	_leaderboard.replay_pressed.connect(Game.start)
-	_leaderboard.menu_pressed.connect(Game.open_main_menu)
+	_level.get_node("Goal").reached.connect(_on_goal_reached)
 	camera.top_level = true
 	camera.position_smoothing_enabled = false
-	_level_end = $Level01/Goal.position.x + END_MARGIN
+	_level_end = _level.get_node("Goal").position.x + END_MARGIN
 	_move_camera()
 	Audio.play_music()
+	if Game.checkpoint == 0:
+		_show_briefly("Chapter %d: %s" % [Game.level, Game.LEVELS[Game.level - 1].name])
 
 
 func _physics_process(delta: float) -> void:
@@ -47,17 +49,21 @@ func _physics_process(delta: float) -> void:
 
 
 func _respawn_point() -> Vector2:
-	var marker := $Level01.get_node_or_null("Checkpoint%d" % Game.checkpoint) as Marker2D
-	return marker.global_position if marker else spawn.global_position
+	var marker := _level.get_node_or_null("Checkpoint%d" % Game.checkpoint) as Marker2D
+	return marker.global_position if marker else _level.get_node("PlayerSpawn").global_position
 
 
 func _check_checkpoints() -> void:
-	var next := $Level01.get_node_or_null("Checkpoint%d" % (Game.checkpoint + 1)) as Marker2D
+	var next := _level.get_node_or_null("Checkpoint%d" % (Game.checkpoint + 1)) as Marker2D
 	if next == null or player.is_dead or player.position.x < next.position.x:
 		return
 	Game.checkpoint += 1
 	Game.save_progress()
-	hud.show_message("Checkpoint!")
+	_show_briefly("Checkpoint!")
+
+
+func _show_briefly(text: String) -> void:
+	hud.show_message(text)
 	await get_tree().create_timer(1.2, false).timeout
 	if not _finished:
 		hud.show_message("")
@@ -98,4 +104,10 @@ func _on_goal_reached() -> void:
 	touch.hide()
 	hud.show_message("")
 	$PauseMenu.process_mode = Node.PROCESS_MODE_DISABLED
-	_leaderboard.open_result(Game.karma, Game.run_time)
+	if Game.level == Game.LEVELS.size():
+		await get_tree().create_timer(1.0).timeout
+		Game.open_ending()
+		return
+	var card := LevelCard.new()
+	add_child(card)
+	card.next_pressed.connect(Game.next_level)

@@ -12,6 +12,8 @@ const WARNING_TIME := 1.0
 @export var max_copies := 2
 @export var copy_interval := Vector2(2.5, 5.0)
 @export var bob := 50.0
+## Copies keep to this ghost's height or above, so the way underneath stays open.
+@export var copies_stay_high := false
 
 var _origin := Vector2.ZERO
 var _time := 0.0
@@ -60,11 +62,15 @@ func _try_to_multiply(delta: float) -> void:
 	_until_copy = randf_range(copy_interval.x, copy_interval.y)
 	var spot := _origin + Vector2(randf_range(-240.0, 240.0), randf_range(-100.0, 80.0))
 	spot.y = clampf(spot.y, 140.0, 380.0)
+	if copies_stay_high:
+		spot.x = _origin.x + randf_range(-90.0, 90.0)
+		spot.y = _origin.y - randf_range(0.0, 60.0)
 	if spot.distance_to(player.position) < 220.0:
 		return
 	var copy: Hazard = load("res://scenes/objects/ghost.tscn").instantiate()
 	copy.can_multiply = false
 	copy.bob = bob
+	copy.copies_stay_high = copies_stay_high
 	copy.position = spot
 	copy.fade_in()
 	get_parent().add_child(copy)

@@ -4,9 +4,21 @@ extends Node
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const MAIN := "res://scenes/main/main.tscn"
 const STORY := "res://scenes/story/story.tscn"
+## The chapters in order. Each roadside sign names its own place at 0 KM.
+const LEVELS: Array[Dictionary] = [
+	{"name": "Una"},
+	{"name": "Kangra"},
+	{"name": "Mandi"},
+	{"name": "Kullu"},
+	{"name": "Tosh"},
+]
 
 ## Which character the player picked: 0 is the man, 1 the woman.
 var character := 0
+## The level being played, from 1.
+var level := 1
+## True when the story scene should tell the ending, not the beginning.
+var ending := false
 ## Last checkpoint reached in this run, 0 for none.
 var checkpoint := 0
 ## Seconds played in this run, for the leaderboard.
@@ -27,6 +39,8 @@ func _ready() -> void:
 
 
 func start() -> void:
+	level = 1
+	ending = false
 	karma = 0
 	checkpoint = 0
 	run_time = 0.0
@@ -35,8 +49,24 @@ func start() -> void:
 	_change_scene(MAIN)
 
 
+## On to the next chapter. Karma and time carry over.
+func next_level() -> void:
+	level += 1
+	checkpoint = 0
+	collected.clear()
+	save_progress()
+	_change_scene(MAIN)
+
+
+## The ending: story, credits and then the score.
+func open_ending() -> void:
+	ending = true
+	_change_scene(STORY)
+
+
 ## The story told before a game from the front page. It calls start() when done.
 func open_story() -> void:
+	ending = false
 	_change_scene(STORY)
 
 

@@ -7,7 +7,9 @@ signal menu_pressed
 signal closed
 
 const Config := preload("res://scenes/ui/leaderboard_config.gd")
-const LOCAL_FILE := "user://leaderboard.json"
+const LOCAL_FILE := "user://leaderboard_full.json"
+## The full five-chapter game has its own table; level 1 scores stay in "scores".
+const TABLE := "/rest/v1/scores_full"
 const SHOWN := 8
 const NAME_LENGTH := 16
 const GOLD := Color(1.0, 0.8, 0.2)
@@ -84,11 +86,11 @@ func open_board() -> void:
 	_refresh()
 
 
-## Shown on finishing the level.
+## Shown after the credits, on finishing the game.
 func open_result(karma: int, seconds: float) -> void:
 	_karma = karma
 	_seconds = seconds
-	_title.text = "Level complete!  Karma %d  in %s" % [karma, format_time(seconds)]
+	_title.text = "Journey complete!  Karma %d  in %s" % [karma, format_time(seconds)]
 	_save.disabled = false
 	_name.editable = true
 	_name.text = ""
@@ -180,7 +182,7 @@ func _submit() -> void:
 	var score := {"name": player_name, "karma": _karma, "seconds": snappedf(_seconds, 0.1)}
 	if url.is_empty():
 		_save_local(score)
-	elif await _request(HTTPClient.METHOD_POST, "/rest/v1/scores", JSON.stringify(score)) == null:
+	elif await _request(HTTPClient.METHOD_POST, TABLE, JSON.stringify(score)) == null:
 		_status.text = "Could not save. Check your connection and try again."
 		_save.disabled = false
 		_name.editable = true
@@ -198,7 +200,7 @@ func _refresh() -> void:
 	if url.is_empty():
 		scores = _load_local()
 	else:
-		scores = await _request(HTTPClient.METHOD_GET, "/rest/v1/scores?select=name,karma,seconds&order=karma.desc,seconds.asc&limit=%d" % SHOWN)
+		scores = await _request(HTTPClient.METHOD_GET, TABLE + "?select=name,karma,seconds&order=karma.desc,seconds.asc&limit=%d" % SHOWN)
 	if scores is not Array:
 		_status.text = "The leaderboard can't be reached right now."
 		return

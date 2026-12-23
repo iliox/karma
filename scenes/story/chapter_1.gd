@@ -19,7 +19,7 @@ const PAGES := [
 	{"scene": "night", "pose": "leaving",
 		"text": "That night the lamp burned low. {me} packed a small bag and slipped out without a note. Behind the door, two cups of chai went cold."},
 	{"scene": "peaks", "pose": "none",
-		"text": "Far above the clouds, in Kibber, lives an old friend. Tashi once said:\n\"When your heart is too loud, come up. The mountains will quiet it.\""},
+		"text": "Far above the clouds, in Tosh, lives an old friend. Tashi once said:\n\"When your heart is too loud, come up. The mountains will quiet it.\""},
 	{"scene": "night", "pose": "alone",
 		"text": "But the way up is long. The old people say Pahadia wakes after dark, and flames walk the paths out of Una..."},
 	{"scene": "peaks", "pose": "alone", "title": "Chapter 1: Una",

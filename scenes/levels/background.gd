@@ -1,7 +1,6 @@
 extends Node2D
 ## Tiles the backdrop sideways and scrolls it slower than the level, for depth.
 
-const TEXTURE := preload("res://assets/sprites/level_01/cornfield.png")
 const SCROLL := 0.3
 const WORKER_FRAMES: Array[Texture2D] = [
 	preload("res://assets/sprites/level_01/worker_1.png"),
@@ -16,6 +15,10 @@ const WORKERS: Array[Dictionary] = [
 	{"at": Vector2(268, 214), "size": 1.0, "flip": true},
 ]
 
+@export var texture: Texture2D = preload("res://assets/sprites/level_01/cornfield.png")
+## The women in the fields belong to level 1's cornfield only.
+@export var workers := true
+
 var _time := 0.0
 
 
@@ -26,14 +29,15 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	var size := TEXTURE.get_size() * maxf(3.0, view.y / TEXTURE.get_height())
+	var size := texture.get_size() * maxf(3.0, view.y / texture.get_height())
 	var camera := get_viewport().get_camera_2d()
 	var scrolled := 0.0
 	if camera:
 		scrolled = fposmod(camera.global_position.x * SCROLL, size.x)
 	for i in ceili(view.x / size.x) + 1:
-		draw_texture_rect(TEXTURE, Rect2(Vector2(i * size.x - scrolled, view.y - size.y), size), false)
-		_draw_workers(Vector2(i * size.x - scrolled, view.y - size.y), size.y / TEXTURE.get_height())
+		draw_texture_rect(texture, Rect2(Vector2(i * size.x - scrolled, view.y - size.y), size), false)
+		if workers:
+			_draw_workers(Vector2(i * size.x - scrolled, view.y - size.y), size.y / texture.get_height())
 
 
 func _draw_workers(tile: Vector2, pixel: float) -> void:

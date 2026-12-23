@@ -1,8 +1,12 @@
 extends Control
-## Tells the chapter's story one page at a time, then starts the level.
-## Tap, Space or Next moves on; "Skip story" goes straight to the level.
+## Tells the opening or the ending one page at a time. Tap, Space or Next moves on.
+## The opening leads into level 1; the ending into the credits and the score.
 
 const Chapter := preload("res://scenes/story/chapter_1.gd")
+const Ending := preload("res://scenes/story/ending.gd")
+const Credits := preload("res://scenes/story/credits.gd")
+const Leaderboard := preload("res://scenes/ui/leaderboard.gd")
+const FRIEND_ART := "res://assets/sprites/friends/%s_%s.png"
 const FIELD := preload("res://assets/sprites/level_01/cornfield.png")
 const PLAYER := preload("res://scenes/player/player.tscn")
 const HER_FRAMES := "res://assets/sprites/player2/frames.tres"
@@ -16,12 +20,14 @@ const TINTS := {
 	"night": Color(0.28, 0.32, 0.6),
 }
 
+var _pages: Array = []
 var _page := -1
 var _shown := 0.0
 var _clock := 0.0
 
 var _me := AnimatedSprite2D.new()
 var _them := AnimatedSprite2D.new()
+var _friend := AnimatedSprite2D.new()
 var _title := Label.new()
 var _text := Label.new()
 var _next := Button.new()
@@ -32,9 +38,13 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	gui_input.connect(_on_gui_input)
 
-	for sprite: AnimatedSprite2D in [_me, _them]:
+	_pages = Ending.PAGES if Game.ending else Chapter.PAGES
+	for sprite: AnimatedSprite2D in [_me, _them, _friend]:
 		sprite.scale = Vector2.ONE * SPRITE_SCALE
 		add_child(sprite)
+	# Each of the two has their own friend. That art is four times larger.
+	_friend.sprite_frames = _friend_frames("man" if Game.character == 0 else "woman")
+	_friend.scale /= 4.0
 	_me.sprite_frames = _frames(Game.character)
 	_them.sprite_frames = _frames(1 - Game.character)
 
@@ -55,7 +65,7 @@ func _ready() -> void:
 	skip.offset_right = -20.0
 	skip.offset_top = 16.0
 	skip.offset_bottom = 80.0
-	skip.pressed.connect(Game.start)
+	skip.pressed.connect(_finish)
 	add_child(skip)
 
 	Audio.play_music()
@@ -78,6 +88,36 @@ func _frames(character: int) -> SpriteFrames:
 	var frames: SpriteFrames = player.get_node("Sprite").sprite_frames
 	player.free()
 	return frames
+
+
+func _friend_frames(who: String) -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.add_animation("idle")
+	frames.add_frame("idle", load(FRIEND_ART % [who, "idle"]))
+	frames.add_animation("walk")
+	frames.set_animation_speed("walk", 9.0)
+	for step in ["walk_1", "walk_2", "walk_3", "walk_2"]:
+		frames.add_frame("walk", load(FRIEND_ART % [who, step]))
+	return frames
+
+
+## After the last page, or on Skip.
+func _finish() -> void:
+	if not Game.ending:
+		Game.start()
+		return
+	set_process(false)
+	for child in get_children():
+		child.queue_free()
+	var credits := Credits.new()
+	add_child(credits)
+	await credits.done
+	credits.queue_free()
+	var board := Leaderboard.new()
+	add_child(board)
+	board.replay_pressed.connect(Game.start)
+	board.menu_pressed.connect(Game.open_main_menu)
+	board.open_result(Game.karma, Game.run_time)
 
 
 func _add_text_box() -> void:
@@ -135,18 +175,19 @@ func _advance() -> void:
 		_shown = _text.text.length()
 		_text.visible_characters = -1
 		return
-	if _page == Chapter.PAGES.size() - 1:
-		Game.start()
+	if _page == _pages.size() - 1:
+		_finish()
 		return
 	_page += 1
-	var page: Dictionary = Chapter.PAGES[_page]
+	var page: Dictionary = _pages[_page]
 	var names := {"me": Chapter.NAMES[Game.character], "them": Chapter.NAMES[1 - Game.character]}
 	_text.text = String(page["text"]).format(names)
 	_text.visible_characters = 0
 	_shown = 0.0
 	_clock = 0.0
 	_title.text = page.get("title", "")
-	_next.text = "Begin" if _page == Chapter.PAGES.size() - 1 else "Next"
+	var last := "Credits" if Game.ending else "Begin"
+	_next.text = last if _page == _pages.size() - 1 else "Next"
 	_place_sprites()
 	queue_redraw()
 
@@ -158,16 +199,20 @@ func _on_gui_input(event: InputEvent) -> void:
 
 
 func _place_sprites() -> void:
-	var pose: String = Chapter.PAGES[_page]["pose"]
+	var pose: String = _pages[_page]["pose"]
 	var middle := size.x / 2.0
 	var feet := size.y - 230.0 - 17.0 * SPRITE_SCALE
 	_me.visible = pose != "none"
-	_them.visible = pose in ["together", "apart", "leaving"]
+	_them.visible = pose in ["together", "apart", "leaving", "arrive", "all"]
+	_friend.visible = pose in ["friend", "arrive", "all"]
+	_friend.position = Vector2(middle, feet)
+	_friend.flip_h = false
 	_me.position = Vector2(middle, feet)
 	_them.position = Vector2(middle, feet)
 	_me.flip_h = false
 	_them.flip_h = false
 	var walking := false
+	var walking_in := false
 	match pose:
 		"together":
 			_me.position.x -= 100.0
@@ -182,8 +227,21 @@ func _place_sprites() -> void:
 			_them.position.x -= 300.0
 			_me.position.x += minf(-100.0 + _clock * 110.0, size.x)
 			walking = true
+		"friend":
+			_me.position.x -= 100.0
+			_friend.position.x += 100.0
+		"arrive":
+			_me.position.x += 60.0
+			_friend.position.x += 260.0
+			var stop := middle - 200.0
+			_them.position.x = minf(-60.0 + _clock * 260.0, stop)
+			walking_in = _them.position.x < stop
+		"all":
+			_them.position.x -= 200.0
+			_friend.position.x += 200.0
 	_play(_me, "walk" if walking else "idle")
-	_play(_them, "idle")
+	_play(_them, "walk" if walking_in else "idle")
+	_play(_friend, "idle")
 
 
 func _play(sprite: AnimatedSprite2D, animation: String) -> void:
@@ -192,7 +250,7 @@ func _play(sprite: AnimatedSprite2D, animation: String) -> void:
 
 
 func _draw() -> void:
-	var scene: String = Chapter.PAGES[_page]["scene"]
+	var scene: String = _pages[_page]["scene"]
 	if scene != "peaks":
 		draw_texture_rect(FIELD, Rect2(Vector2.ZERO, _cover(FIELD.get_size())), false, TINTS[scene])
 		return
