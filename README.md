@@ -3,7 +3,7 @@
 A 2D game built with Godot 4.8.
 
 ## Play
-https://iliox.github.io/karma/
+https://iliox.github.io/karma/ (landscape only)
 
 ## Run
 Open `project.godot` in Godot, then press F5.

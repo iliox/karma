@@ -19,6 +19,10 @@ var karma := 0:
 		Events.karma_changed.emit(karma)
 
 
+func _ready() -> void:
+	add_child(preload("res://autoload/landscape_guard.gd").new())
+
+
 func start() -> void:
 	karma = 0
 	checkpoint = 0
