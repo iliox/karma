@@ -11,6 +11,8 @@ const LOCAL_FILE := "user://leaderboard.json"
 const SHOWN := 8
 const NAME_LENGTH := 16
 const GOLD := Color(1.0, 0.8, 0.2)
+## "<" deletes the last letter.
+const KEY_ROWS: Array[String] = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM<"]
 
 var url := Config.URL
 var key := Config.KEY
@@ -25,6 +27,7 @@ var _entry := HBoxContainer.new()
 var _name := LineEdit.new()
 var _save := _button("Save score", 220)
 var _table := GridContainer.new()
+var _keyboard := VBoxContainer.new()
 var _replay := _button("Play again", 220)
 var _menu := _button("Main menu", 220)
 var _back := _button("Back", 220)
@@ -50,6 +53,9 @@ func _ready() -> void:
 	_entry.alignment = BoxContainer.ALIGNMENT_CENTER
 	_entry.add_child(_name)
 	_entry.add_child(_save)
+	# The game draws its own keyboard, so phones never open a pop-up over it.
+	_name.virtual_keyboard_enabled = false
+	_build_keyboard()
 	_table.columns = 4
 	_table.add_theme_constant_override("h_separation", 48)
 	_table.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -58,12 +64,11 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 32)
 	for button in [_replay, _menu, _back]:
 		row.add_child(button)
-	for node in [_title, _entry, _status, _table, row]:
+	for node in [_title, _entry, _keyboard, _status, _table, row]:
 		box.add_child(node)
 
 	_save.pressed.connect(_submit)
 	_name.text_submitted.connect(func(_text: String) -> void: _submit())
-	_name.gui_input.connect(_on_name_input)
 	_replay.pressed.connect(replay_pressed.emit)
 	_menu.pressed.connect(menu_pressed.emit)
 	_back.pressed.connect(close)
@@ -74,6 +79,7 @@ func _ready() -> void:
 func open_board() -> void:
 	_title.text = "Leaderboard"
 	_show_controls(false)
+	_show_typing(false)
 	_back.grab_focus()
 	_refresh()
 
@@ -85,9 +91,11 @@ func open_result(karma: int, seconds: float) -> void:
 	_title.text = "Level complete!  Karma %d  in %s" % [karma, format_time(seconds)]
 	_save.disabled = false
 	_name.editable = true
+	_name.text = ""
+	_save.text = "Save score"
 	_show_controls(true)
-	_replay.grab_focus()
-	_refresh()
+	_show_typing(true)
+	_name.grab_focus()
 
 
 func close() -> void:
@@ -100,6 +108,13 @@ static func format_time(seconds: float) -> String:
 	return "%d:%02d" % [whole / 60, whole % 60]
 
 
+func _show_typing(typing: bool) -> void:
+	_keyboard.visible = typing
+	_table.visible = not typing
+	if typing:
+		_status.text = ""
+
+
 func _show_controls(result: bool) -> void:
 	_entry.visible = result
 	_replay.visible = result
@@ -108,16 +123,48 @@ func _show_controls(result: bool) -> void:
 	show()
 
 
-## Phone browsers do not reliably open a keyboard for the game, so ask with their own prompt.
-func _on_name_input(event: InputEvent) -> void:
-	var tapped: bool = event is InputEventMouseButton and event.pressed
-	if not tapped or not _name.editable:
+func _build_keyboard() -> void:
+	_keyboard.add_theme_constant_override("separation", 8)
+	for letters in KEY_ROWS:
+		var row := _key_row()
+		for letter in letters:
+			if letter == "<":
+				row.add_child(_key("Delete", 180, _erase))
+			else:
+				row.add_child(_key(letter, 88, _type.bind(letter)))
+	_key_row().add_child(_key("Space", 420, _type.bind(" ")))
+
+
+func _key_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	_keyboard.add_child(row)
+	return row
+
+
+func _key(text: String, width: int, action: Callable) -> Button:
+	var button := _button(text, width)
+	button.custom_minimum_size.y = 68
+	# Keys must not take the cursor away from the name box.
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	return button
+
+
+## Capitalises the first letter of each word, lower case after that.
+func _type(letter: String) -> void:
+	if not _name.editable or _name.text.length() >= NAME_LENGTH:
 		return
-	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
-		_name.accept_event()
-		var answer = JavaScriptBridge.eval("window.prompt('Your name', %s)" % JSON.stringify(_name.text), true)
-		if answer is String:
-			_name.text = answer.strip_edges().left(NAME_LENGTH)
+	var starts_word := _name.text.is_empty() or _name.text.ends_with(" ")
+	_name.text += letter if starts_word else letter.to_lower()
+	_name.caret_column = _name.text.length()
+
+
+func _erase() -> void:
+	if _name.editable:
+		_name.text = _name.text.left(-1)
+		_name.caret_column = _name.text.length()
 
 
 func _submit() -> void:
@@ -139,12 +186,12 @@ func _submit() -> void:
 		_name.editable = true
 		return
 	_save.text = "Saved"
+	_show_typing(false)
+	_replay.grab_focus()
 	await _refresh()
 
 
 func _refresh() -> void:
-	if _entry.visible and not _save.disabled:
-		_save.text = "Save score"
 	_status.text = "Loading..."
 	_fill([])
 	var scores: Variant

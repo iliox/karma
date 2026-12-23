@@ -19,6 +19,8 @@ func _ready() -> void:
 	%WomanButton.pressed.connect(_play_as.bind(1))
 	%CharacterBack.pressed.connect(_close)
 	%RulesBack.pressed.connect(_close)
+	# Browsers hold sound back until the first tap; it starts from there.
+	Audio.play_music()
 	add_child(_leaderboard)
 	_leaderboard.closed.connect(_close)
 	%BoardButton.pressed.connect(_open_leaderboard)
