@@ -8,6 +8,8 @@ const MAIN := "res://scenes/main/main.tscn"
 var character := 0
 ## Last checkpoint reached in this run, 0 for none.
 var checkpoint := 0
+## Seconds played in this run, for the leaderboard.
+var run_time := 0.0
 ## Names of the coins picked up, and what to restore after dying.
 var collected: Array[StringName] = []
 var _saved_karma := 0
@@ -26,6 +28,7 @@ func _ready() -> void:
 func start() -> void:
 	karma = 0
 	checkpoint = 0
+	run_time = 0.0
 	collected.clear()
 	save_progress()
 	_change_scene(MAIN)

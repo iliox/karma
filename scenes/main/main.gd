@@ -1,14 +1,17 @@
 extends Node2D
 
 const CAMERA_LEAD := 200.0
-const CAMERA_Y := 360.0
+## Looking this far down lifts the logs clear of the touch buttons.
+const CAMERA_Y := 450.0
 ## Room the camera shows past the finish.
 const END_MARGIN := 200.0
-const FALL_LIMIT := 780.0
+const FALL_LIMIT := 850.0
 const RESPAWN_DELAY := 1.6
+const Leaderboard := preload("res://scenes/ui/leaderboard.gd")
 
 var _finished := false
 var _level_end := 0.0
+var _leaderboard := Leaderboard.new()
 
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Player/Camera2D
@@ -23,8 +26,9 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	player.effects_changed.connect(_on_effects_changed)
 	$Level01/Goal.reached.connect(_on_goal_reached)
-	hud.replay_pressed.connect(Game.start)
-	hud.menu_pressed.connect(Game.open_main_menu)
+	add_child(_leaderboard)
+	_leaderboard.replay_pressed.connect(Game.start)
+	_leaderboard.menu_pressed.connect(Game.open_main_menu)
 	camera.top_level = true
 	camera.position_smoothing_enabled = false
 	_level_end = $Level01/Goal.position.x + END_MARGIN
@@ -32,7 +36,10 @@ func _ready() -> void:
 	Audio.play_music()
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	# Time spent playing, kept across deaths. Pausing stops it.
+	if not _finished:
+		Game.run_time += delta
 	if player.position.y > FALL_LIMIT:
 		player.die("You fell")
 	_check_checkpoints()
@@ -89,4 +96,6 @@ func _on_goal_reached() -> void:
 	player.sprite.play("idle")
 	_on_effects_changed(0.0, 0.0)
 	touch.hide()
-	hud.show_message("Level complete!\nKarma: %d" % Game.karma, true)
+	hud.show_message("")
+	$PauseMenu.process_mode = Node.PROCESS_MODE_DISABLED
+	_leaderboard.open_result(Game.karma, Game.run_time)

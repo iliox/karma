@@ -18,6 +18,10 @@ Open `project.godot` in Godot, then press F5.
 ## Menu
 Start, then pick a character. How to play explains the rules.
 
+## Leaderboard
+Ranked by karma, then time, and shared by all players through Supabase
+(`scenes/ui/leaderboard_config.gd`). The table is defined in `docs/leaderboard.sql`.
+
 ## Level 1
 Cross the logs to the plate of momos. Flames, pointy grass, Pahadia the ghost and falling all kill.
 It takes over two minutes, with three checkpoints. Gold coins are karma; dying returns the ones picked up since the last checkpoint. The orbs hang high over gaps. The blue orb shields you for 5 seconds (not from falling). The weed scrambles the screen for 5 seconds.

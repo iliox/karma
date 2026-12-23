@@ -1,5 +1,10 @@
 extends Control
 
+const Leaderboard := preload("res://scenes/ui/leaderboard.gd")
+const CONTACT_URL := "https://www.instagram.com/nshnt.eth"
+
+var _leaderboard := Leaderboard.new()
+
 @onready var buttons: HBoxContainer = $Buttons
 @onready var start_button: Button = %StartButton
 @onready var rules_button: Button = %RulesButton
@@ -14,11 +19,21 @@ func _ready() -> void:
 	%WomanButton.pressed.connect(_play_as.bind(1))
 	%CharacterBack.pressed.connect(_close)
 	%RulesBack.pressed.connect(_close)
+	add_child(_leaderboard)
+	_leaderboard.closed.connect(_close)
+	%BoardButton.pressed.connect(_open_leaderboard)
+	%ContactButton.pressed.connect(OS.shell_open.bind(CONTACT_URL))
 	start_button.grab_focus()
+
+
+func _open_leaderboard() -> void:
+	buttons.hide()
+	_leaderboard.open_board()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		_leaderboard.hide()
 		_close()
 
 
